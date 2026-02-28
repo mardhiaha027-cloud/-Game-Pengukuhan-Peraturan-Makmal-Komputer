@@ -1,190 +1,286 @@
 <!DOCTYPE html>
 <html lang="ms">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Game Peraturan Makmal Komputer</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎮 Cabaran Makmal Komputer Comel 🖥️</title>
 
-    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/face_mesh.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/face_mesh.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
 
-    <style>
-        body {
-            text-align: center;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: #e0f2fe;
-            color: #333;
-            margin: 0;
-            padding: 20px;
-        }
+    <style>
+        /* --- Tema Comel & Ceria --- */
+        body {
+            text-align: center;
+            font-family: 'Comic Sans MS', 'Chalkboard SE', 'Marker Felt', sans-serif; /* Font keanak-anakan */
+            background-color: #e0f7fa; /* Biru muda ceria */
+            background-image: url('https://www.transparenttextures.com/patterns/pinstriped-suit.png'); /* Corak halus */
+            color: #01579b;
+            margin: 0;
+            padding: 20px;
+        }
 
-        h2 { color: #0284c7; }
+        h2 {
+            color: #0277bd;
+            text-shadow: 2px 2px #fff;
+            font-size: 32px;
+        }
 
-        /* Mirrored Camera display */
-        #video-container {
-            position: relative;
-            display: inline-block;
-        }
+        .hint { color: #546e7a; font-size: 16px; margin-top: -10px; font-weight: bold;}
 
-        video {
-            width: 400px;
-            border: 5px solid #fff;
-            border-radius: 20px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-            /* Mirror the video */
-            transform: scaleX(-1);
-        }
+        /* --- Ruangan Gambar Situasi --- */
+        #situation-container {
+            width: 300px;
+            height: 200px;
+            margin: 15px auto;
+            background-color: white;
+            border: 8px solid #81d4fa;
+            border-radius: 20px;
+            box-shadow: 0 6px 0 #4fc3f7;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
 
-        .controls-overlay {
-            display: flex;
-            justify-content: space-between;
-            margin-top: 10px;
-            font-weight: bold;
-        }
+        #situation-image {
+            max-width: 90%;
+            max-height: 90%;
+            display: none; /* Sorok dulu */
+        }
 
-        #question {
-            font-size: 24px;
-            margin: 20px auto;
-            padding: 15px;
-            background: white;
-            max-width: 600px;
-            border-radius: 15px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
-        }
+        #game-placeholder {
+            font-size: 50px;
+        }
 
-        #feedback {
-            font-size: 22px;
-            height: 80px;
-            margin-top: 10px;
-            font-weight: bold;
-        }
+        /* --- Kamera --- */
+        #video-container {
+            position: relative;
+            display: inline-block;
+            margin-top: 10px;
+        }
 
-        button {
-            padding: 12px 30px;
-            font-size: 18px;
-            background-color: #0ea5e9;
-            color: white;
-            border: none;
-            border-radius: 50px;
-            cursor: pointer;
-            transition: background 0.3s;
-        }
+        video {
+            width: 320px;
+            border: 6px solid #fff;
+            border-radius: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            transform: scaleX(-1); /* Mirror */
+        }
 
-        button:hover { background-color: #0284c7; }
+        .controls-overlay {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 5px;
+            padding: 0 15px;
+            font-weight: bold;
+            font-size: 18px;
+        }
 
-        .hint { color: #64748b; font-size: 14px; margin-top: 5px; }
-    </style>
+        /* --- Soalan & Feedback --- */
+        #question-box {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 15px;
+            max-width: 500px;
+            margin: 20px auto;
+            border-radius: 15px;
+            box-shadow: 0 4px 0 #b3e5fc;
+        }
+
+        #question {
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        #feedback {
+            font-size: 20px;
+            height: 60px;
+            margin-top: 10px;
+            font-weight: bold;
+        }
+
+        /* --- Butang --- */
+        button {
+            padding: 15px 40px;
+            font-size: 20px;
+            font-family: inherit;
+            background-color: #ffb74d; /* Oren comel */
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #fb8c00;
+            transition: all 0.1s;
+        }
+
+        button:hover { background-color: #ffa726; }
+        button:active {
+            box-shadow: 0 2px 0 #fb8c00;
+            transform: translateY(3px);
+        }
+
+    </style>
 </head>
 
 <body>
 
-    <h2>🎮 Game Peraturan Makmal Komputer</h2>
-    <p class="hint">Condong kepala ke <b>Kanan (Betul)</b> atau <b>Kiri (Salah)</b></p>
+    <h2>🎮 Cabaran Makmal Komputer Comel 🖥️</h2>
+    <p class="hint">Condong kepala ke <span style="color:#22c55e">Kanan (Betul)</span> atau <span style="color:#ef4444">Kiri (Salah)</span></p>
 
-    <div id="question">Tekan butang di bawah untuk mula</div>
+        <div id="situation-container">
+        <div id="game-placeholder">🤖</div>
+        <img id="situation-image" src="" alt="Situasi Makmal">
+        
+                <div id="emoji-overlay" style="position:absolute; font-size:100px; display:none;"></div>
+    </div>
 
-    <div id="video-container">
-        <video id="video" autoplay playsinline></video>
-        <div class="controls-overlay">
-            <span style="color: #ef4444;">⬅️ SALAH</span>
-            <span style="color: #22c55e;">BETUL ➡️</span>
-        </div>
-    </div>
+    <div id="question-box">
+        <div id="question">Tekan 'Mula' untuk menguji pengetahuan kamu!</div>
+    </div>
 
-    <div id="feedback"></div>
+    <div id="video-container">
+        <video id="video" autoplay playsinline></video>
+        <div class="controls-overlay">
+            <span style="color: #ef4444;">⬅️ SALAH</span>
+            <span style="color: #22c55e;">BETUL ➡️</span>
+        </div>
+    </div>
 
-    <br>
-    <button id="startBtn" onclick="startGame()">Mula Game</button>
+    <div id="feedback"></div>
 
-    <script>
-        const questions = [
-            { text: "Tidak berlari di dalam makmal", correct: true, explanation: "Betul! Berlari boleh menyebabkan kemalangan." },
-            { text: "Makan dan minum dalam makmal", correct: false, explanation: "Salah! Air boleh tumpah pada peralatan elektrik." },
-            { text: "Tidak sentuh wayar elektrik", correct: true, explanation: "Betul! Elakkan risiko renjatan elektrik." },
-            { text: "Boleh bergaduh dalam makmal", correct: false, explanation: "Salah! Kita mesti sentiasa berdisiplin." },
-            { text: "Ubah kedudukan perkakasan tanpa izin", correct: false, explanation: "Salah! Jangan ubah susunan tanpa izin guru." }
-        ];
+    <br>
+    <button id="startBtn" onclick="startGame()">Mula Game 🚀</button>
 
-        let currentIndex = 0;
-        let gameActive = false;
-        let canTilt = true; // Prevents multiple triggers
+    <script>
+        // Data Soalan dengan Gambar (Gambar adalah ilustrasi kartun comel)
+        const questions = [
+            { 
+                text: "Saya berlari laju masuk ke makmal!", 
+                correct: false, 
+                explanation: "Salah! Kita mesti beratur dan berjalan sopan.",
+                image: "https://openclipart.org/image/400px/276380" /* Kartun budak berlari */
+            },
+            { 
+                text: "Saya makan burger sedap depan komputer.", 
+                correct: false, 
+                explanation: "Salah! Makanan boleh kotorkan peralatan.",
+                image: "https://openclipart.org/image/400px/191929" /* Kartun makan burger */
+            },
+            { 
+                text: "Saya tak sentuh wayar di belakang PC.", 
+                correct: true, 
+                explanation: "Betul! Wayar elektrik sangat bahaya.",
+                image: "https://openclipart.org/image/400px/303975" /* Kartun Wifi/Elektrik */
+            },
+            { 
+                text: "Saya bergaduh berebut kerusi dengan kawan.", 
+                correct: false, 
+                explanation: "Salah! Kita mesti sentiasa berkawan baik.",
+                image: "https://openclipart.org/image/400px/216413" /* Kartun orang bertumbuk/gaduh */
+            },
+            { 
+                text: "Saya ubah susunan meja & PC tanpa izin guru.", 
+                correct: false, 
+                explanation: "Salah! Jangan ubah apa-apa tanpa kebenaran.",
+                image: "https://openclipart.org/image/400px/212214" /* Kartun alih perabot */
+            }
+        ];
 
-        function showQuestion() {
-            document.getElementById("question").innerText = `Soalan: ${questions[currentIndex].text}`;
-            document.getElementById("feedback").innerHTML = "";
-            canTilt = true;
-        }
+        let currentIndex = 0;
+        let gameActive = false;
+        let canTilt = true;
 
-        function checkAnswer(userChoice) {
-            if (!gameActive || !canTilt) return;
+        function showQuestion() {
+            const q = questions[currentIndex];
+            document.getElementById("question").innerText = q.text;
+            document.getElementById("feedback").innerHTML = "";
+            
+            // Kemaskini Gambar Situasi
+            const img = document.getElementById("situation-image");
+            const placeholder = document.getElementById("game-placeholder");
+            img.src = q.image;
+            img.style.display = "block";
+            placeholder.style.display = "none";
+            
+            canTilt = true;
+        }
 
-            canTilt = false; // Lock tilting until next question
-            const correct = questions[currentIndex].correct;
+        function checkAnswer(userChoice) {
+            if (!gameActive || !canTilt) return;
 
-            if (userChoice === correct) {
-                document.getElementById("feedback").innerHTML = 
-                    `<span style="color:green">😄 Betul!</span><br><small>${questions[currentIndex].explanation}</small>`;
-            } else {
-                document.getElementById("feedback").innerHTML = 
-                    `<span style="color:red">😢 Salah!</span><br><small>${questions[currentIndex].explanation}</small>`;
-            }
+            canTilt = false; 
+            const correct = questions[currentIndex].correct;
+            const emojiOverlay = document.getElementById("emoji-overlay");
 
-            // Wait 3 seconds then next question
-            setTimeout(() => {
-                currentIndex = (currentIndex + 1) % questions.length;
-                showQuestion();
-            }, 3500);
-        }
+            if (userChoice === correct) {
+                document.getElementById("feedback").innerHTML = 
+                    `<span style="color:#22c55e">👏 Betul Tepat!</span><br><small>${questions[currentIndex].explanation}</small>`;
+                emojiOverlay.innerText = "😄";
+            } else {
+                document.getElementById("feedback").innerHTML = 
+                    `<span style="color:#ef4444">😢 Alamak, Salah!</span><br><small>${questions[currentIndex].explanation}</small>`;
+                emojiOverlay.innerText = "😢";
+            }
 
-        function startGame() {
-            currentIndex = 0;
-            gameActive = true;
-            document.getElementById("startBtn").style.display = "none";
-            showQuestion();
-        }
+            // Tunjuk emoji besar sekejap
+            emojiOverlay.style.display = "block";
+            setTimeout(() => emojiOverlay.style.display = "none", 1000);
 
-        // --- MediaPipe Logic ---
-        const videoElement = document.getElementById('video');
-        const faceMesh = new FaceMesh({
-            locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/${file}`
-        });
+            // Tunggu 3.5 saat sebelum soalan seterusnya
+            setTimeout(() => {
+                currentIndex = (currentIndex + 1) % questions.length;
+                showQuestion();
+            }, 3500);
+        }
 
-        faceMesh.setOptions({
-            maxNumFaces: 1,
-            refineLandmarks: true,
-            minDetectionConfidence: 0.6,
-            minTrackingConfidence: 0.6
-        });
+        function startGame() {
+            currentIndex = 0;
+            gameActive = true;
+            document.getElementById("startBtn").style.display = "none";
+            showQuestion();
+        }
 
-        faceMesh.onResults(results => {
-            if (!results.multiFaceLandmarks.length || !gameActive || !canTilt) return;
+        // --- MediaPipe Logic ---
+        const videoElement = document.getElementById('video');
+        const faceMesh = new FaceMesh({
+            locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/${file}`
+        });
 
-            const landmarks = results.multiFaceLandmarks[0];
-            
-            // Note: Since we use FaceMesh, we compare eye height
-            // Landmark 33: Left Eye outer, Landmark 263: Right Eye outer
-            const leftEye = landmarks[33];
-            const rightEye = landmarks[263];
+        faceMesh.setOptions({
+            maxNumFaces: 1,
+            refineLandmarks: true,
+            minDetectionConfidence: 0.6,
+            minTrackingConfidence: 0.6
+        });
 
-            const diff = rightEye.y - leftEye.y;
-            const threshold = 0.04; 
+        faceMesh.onResults(results => {
+            if (!results.multiFaceLandmarks.length || !gameActive || !canTilt) return;
 
-            // Logic is inverted because camera is mirrored
-            if (diff > threshold) {
-                checkAnswer(false); // Tilt Left (user's perspective)
-            } else if (diff < -threshold) {
-                checkAnswer(true);  // Tilt Right (user's perspective)
-            }
-        });
+            const landmarks = results.multiFaceLandmarks[0];
+            
+            const leftEye = landmarks[33];
+            const rightEye = landmarks[263];
 
-        const camera = new Camera(videoElement, {
-            onFrame: async () => {
-                await faceMesh.send({ image: videoElement });
-            },
-            width: 640,
-            height: 480
-        });
-        camera.start();
-    </script>
+            const diff = rightEye.y - leftEye.y;
+            const threshold = 0.04; // Sensitiviti condong
+
+            // Kamera di-mirror, jadi logik diterbalikkan untuk user
+            if (diff > threshold) {
+                checkAnswer(false); // User condong Kiri
+            } else if (diff < -threshold) {
+                checkAnswer(true);  // User condong Kanan
+            }
+        });
+
+        const camera = new Camera(videoElement, {
+            onFrame: async () => {
+                await faceMesh.send({ image: videoElement });
+            },
+            width: 640,
+            height: 480
+        });
+        camera.start();
+    </script>
 </body>
 </html>
